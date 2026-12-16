@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutrició i Embaràs - Manual i Exercicis Interactius</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8edf3 100%);
+    color: #2c3e50;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #2c5282 0%, #4a90a4 100%);
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  header p { opacity: 0.9; font-size: 0.9rem; }
+  .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+  .btn-manual {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #ffffff;
+    color: #2c5282;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 1rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+  }
+  .btn-manual:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+
+  .control-center {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+  }
+  .global-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e0e6ed;
+  }
+  .stat-card {
+    flex: 1;
+    min-width: 140px;
+    background: #f8fafc;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+  }
+  .stat-card .value { font-size: 1.8rem; font-weight: 700; color: #2c5282; }
+  .stat-card .label { font-size: 0.85rem; color: #64748b; }
+  
+  .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  button {
+    cursor: pointer;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: #2c5282; color: white; }
+  .btn-primary:hover { background: #1a365d; }
+  .btn-secondary { background: #e2e8f0; color: #2c3e50; }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .btn-danger { background: #ef4444; color: white; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-print { background: #059669; color: white; }
+  .btn-print:hover { background: #047857; }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .chapter-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .chapter-card:hover {
+    border-color: #2c5282;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(44,82,130,0.15);
+  }
+  .chapter-card.completed { border-color: #059669; background: #f0fdf4; }
+  .chapter-card h3 { font-size: 1rem; margin-bottom: 0.5rem; color: #1e293b; }
+  .chapter-card .num {
+    display: inline-block;
+    background: #2c5282;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 0.85rem;
+    margin-right: 0.5rem;
+  }
+  .progress-bar {
+    background: #e2e8f0;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 0.8rem;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #2c5282, #4a90a4);
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .progress-text { font-size: 0.8rem; color: #64748b; margin-top: 0.3rem; }
+  
+  .print-check {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    transform: scale(1.3);
+    cursor: pointer;
+  }
+
+  .exercise-view {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .exercise-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e0e6ed;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .exercise-header h2 { font-size: 1.3rem; color: #1e293b; }
+  .exercise-counter {
+    background: #f1f5f9;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+  .exercise-type {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 0.25rem 0.7rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .question { font-size: 1.1rem; margin-bottom: 1.5rem; color: #1e293b; font-weight: 500; }
+  
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 1rem 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  .option:hover { border-color: #2c5282; background: #f0f4f8; }
+  .option.selected { border-color: #2c5282; background: #e0e7f1; }
+  .option.correct { border-color: #059669; background: #d1fae5; }
+  .option.incorrect { border-color: #ef4444; background: #fee2e2; }
+  .option input { margin-top: 0.2rem; }
+  .option-label { flex: 1; }
+
+  .matching-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .match-col h4 { margin-bottom: 0.8rem; color: #2c5282; font-size: 0.95rem; }
+  .match-item {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .match-item select {
+    width: 100%;
+    padding: 0.4rem;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .case-box {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 1rem 1.2rem;
+    border-radius: 6px;
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+    color: #78350f;
+  }
+  .case-box strong { display: block; margin-bottom: 0.3rem; color: #92400e; }
+
+  .feedback {
+    margin-top: 1.5rem;
+    padding: 1.2rem;
+    border-radius: 8px;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #d1fae5; border-left: 4px solid #059669; }
+  .feedback.incorrect { background: #fee2e2; border-left: 4px solid #ef4444; }
+  .feedback h4 { margin-bottom: 0.5rem; font-size: 1rem; }
+  .feedback p { font-size: 0.95rem; color: #374151; }
+  .feedback .ref { margin-top: 0.6rem; font-size: 0.8rem; color: #64748b; font-style: italic; }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  /* MODE IMPRESSIÓ */
+  .print-mode-only { display: none; }
+  
+  @media print {
+    body { background: white; color: black; }
+    header, .actions, .nav-buttons, .btn-manual, .print-check, .feedback, .exercise-counter { display: none !important; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .control-center { box-shadow: none; border: 1px solid #ccc; }
+    .chapter-grid { display: block; }
+    .chapter-card { 
+      border: 1px solid #ccc; 
+      margin-bottom: 1rem; 
+      page-break-inside: avoid;
+      cursor: default;
+    }
+    .chapter-card:hover { transform: none; box-shadow: none; border-color: #ccc; }
+    .progress-bar, .progress-fill { display: none; }
+    
+    .print-mode-only { display: block !important; }
+    .exercise-view { box-shadow: none; padding: 0; margin-bottom: 2rem; page-break-inside: avoid; }
+    .option { border: 1px solid #999; background: white; cursor: default; }
+    .option input { display: inline-block; }
+    .match-item select { border: 1px solid #999; appearance: none; }
+    
+    .print-answer-space {
+      margin-top: 1rem;
+      border-bottom: 1px dashed #999;
+      height: 2rem;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .matching-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.3rem; }
+    .container { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🤰 Nutrició i Embaràs — Manual i Exercicis</h1>
+  <p>Guia completa · Josep Painous Martí</p>
+  <a href="https://jpainous.github.io/manuals_jpainousnie/nutricio_i_embaras_guia_completa_CAT.pdf" target="_blank" class="btn-manual">
+    📖 Consultar / Descarregar el Manual (PDF)
+  </a>
+</header>
+
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<script>
+// ============ DADES DELS EXERCICIS ============
+const DATA = {
+  chapters: [
+    {
+      id: 1, title: "Introducció",
+      exercises: [
+        { type:"multiple", question:"Durant l'embaràs, l'objectiu principal de l'alimentació és:", options:["Menjar el doble per cobrir les necessitats del nadó","Assegurar una aportació adequada d'energia i nutrients essencials","Eliminar tots els greixos per controlar el pes","Seguir una dieta estricta sense flexibilitat"], correct:1, explanation:"No cal menjar per dos. L'objectiu és assegurar energia i nutrients de qualitat, adaptats a cada etapa.", ref:"Capítol 1.1" },
+        { type:"multiple", question:"Quina dosi d'àcid fòlic es recomana iniciar abans de la concepció en dones de baix risc?", options:["100 µg/dia","400 µg/dia","1 mg/dia","5 mg/dia"], correct:1, explanation:"Es recomana 400 µg (0,4 mg) d'àcid fòlic al dia com a mínim un mes abans de la concepció.", ref:"Capítol 1.5" },
+        { type:"truefalse", question:"Al primer trimestre, la prioritat nutricional és augmentar significativament la ingesta calòrica.", correct:false, explanation:"FALS. L'increment energètic és mínim (+70 kcal/dia). La prioritat és tolerar l'alimentació i assegurar nutrients clau.", ref:"Capítol 1.2 i 3.7" },
+        { type:"multiple", question:"Quin dels següents NO és un objectiu d'una alimentació equilibrada durant l'embaràs?", options:["Afavorir el creixement del nadó","Prevenir dèficits nutricionals","Eliminar completament tots els greixos","Preparar l'organisme per al part"], correct:2, explanation:"Els greixos saludables són essencials per al desenvolupament cerebral del nadó. No s'han d'eliminar.", ref:"Capítol 1.1" }
+      ]
+    },
+    {
+      id: 2, title: "Canvis fisiològics",
+      exercises: [
+        { type:"match", question:"Associa cada canvi hormonal amb la seva conseqüència:", left:["hCG","Progesterona","Estrògens","Resistència a la insulina"], right:["Nàusees del primer trimestre","Alenteix el trànsit intestinal","Influència en l'estat d'ànim i la gana","Facilita glucosa al fetus (2n trimestre)"], correct:[0,1,2,3], explanation:"Cada hormona té un paper específic en l'adaptació de l'organisme.", ref:"Capítol 2.2" },
+        { type:"multiple", question:"Per què és freqüent el restrenyiment durant l'embaràs?", options:["Per l'augment de la ingesta de fibra","Per la progesterona, que alenteix el trànsit intestinal","Per l'excés d'hidratació","Per l'activitat física excessiva"], correct:1, explanation:"La progesterona relaxa la musculatura llisa i alenteix el trànsit intestinal.", ref:"Capítol 2.3" },
+        { type:"multiple", question:"Al tercer trimestre, la prioritat nutricional fetal és:", options:["L'organogènesi","El desenvolupament del tub neural","L'acceleració del creixement i la maduració cerebral","L'augment del volum sanguini matern"], correct:2, explanation:"Al tercer trimestre s'accelera el creixement fetal i la maduració cerebral.", ref:"Capítol 2.7" },
+        { type:"truefalse", question:"Durant l'embaràs cal reduir la ingesta d'aigua per evitar anar més al bany.", correct:false, explanation:"FALS. Cal mantenir una bona hidratació malgrat l'augment de la freqüència miccional.", ref:"Capítol 2.4" }
+      ]
+    },
+    {
+      id: 3, title: "Alimentació per trimestres",
+      exercises: [
+        { type:"multiple", question:"Quin és l'increment energètic estimat al segon trimestre segons l'EFSA?", options:["+70 kcal/dia","+260 kcal/dia","+500 kcal/dia","+1000 kcal/dia"], correct:1, explanation:"Segon trimestre: +260 kcal/dia. Primer: +70 kcal. Tercer: +500 kcal.", ref:"Capítol 3.7" },
+        { type:"multiple", question:"Quina estratègia és recomanable per a les nàusees del primer trimestre?", options:["Fer dejunis prolongats","Àpats petits i freqüents, aliments suaus i freds","Menjar només líquids","Evitar qualsevol aliment sec"], correct:1, explanation:"Àpats petits, aliments suaus/freds, evitar dejunis i beure a petits glops.", ref:"Capítol 3.2" },
+        { type:"multiple", question:"Per afavorir l'absorció del ferro vegetal, cal combinar-lo amb:", options:["Cafè o te","Lactis","Aliments rics en vitamina C (kiwi, pebrot, cítrics)","Cereals integrals"], correct:2, explanation:"La vitamina C millora la biodisponibilitat del ferro no hemo.", ref:"Capítol 3.3" },
+        { type:"match", question:"Associa cada trimestre amb la seva prioritat nutricional:", left:["Primer trimestre","Segon trimestre","Tercer trimestre"], right:["Tolerar l'alimentació i controlar nàusees","Consolidar hàbits i cobrir ferro, calci, proteïna","Cobrir necessitats amb bona tolerància digestiva"], correct:[0,1,2], explanation:"Cada trimestre té un enfocament adaptat a la fisiologia i els símptomes.", ref:"Capítol 3.5" }
+      ]
+    },
+    {
+      id: 4, title: "Nutrients essencials",
+      exercises: [
+        { type:"match", question:"Associa cada nutrient amb la seva funció principal:", left:["Àcid fòlic","Ferro","Iode","DHA","Calci"], right:["Desenvolupament del tub neural","Formació de glòbuls vermells","Funció tiroïdal i desenvolupament neurològic","Desenvolupament cerebral i visual","Desenvolupament ossi"], correct:[0,1,2,3,4], explanation:"Cada nutrient té una funció clau en el desenvolupament fetal i la salut materna.", ref:"Capítol 4.3" },
+        { type:"multiple", question:"Quina vitamina és imprescindible suplementar en una dieta vegana durant l'embaràs?", options:["Vitamina C","Vitamina A","Vitamina B12","Vitamina E"], correct:2, explanation:"La vitamina B12 es troba només en aliments d'origen animal o enriquits. La suplementació és imprescindible.", ref:"Capítol 4.3" },
+        { type:"multiple", question:"Quin aliment cal evitar pel seu alt contingut en vitamina A preformada (retinol)?", options:["Pastanaga","Fetge i oli de fetge de bacallà","Espinacs","Alvocat"], correct:1, explanation:"El fetge i l'oli de fetge de bacallà tenen dosis elevades de retinol, que en excés pot ser teratogènic.", ref:"Capítol 4.3" },
+        { type:"truefalse", question:"Els hidrats de carboni s'han d'eliminar durant l'embaràs per evitar la diabetis gestacional.", correct:false, explanation:"FALS. Cal triar fonts de qualitat i combinar-los amb proteïna i greixos saludables.", ref:"Capítol 4.2" }
+      ]
+    },
+    {
+      id: 5, title: "Guany de pes",
+      exercises: [
+        { type:"multiple", question:"Segons l'IOM/NAM, quin és el guany de pes total orientatiu per a una dona amb normopès (IMC 18,5-24,9)?", options:["5-9 kg","7-11,5 kg","11,5-16 kg","12,5-18 kg"], correct:2, explanation:"Normopès: 11,5-16 kg. Baix pes: 12,5-18 kg. Sobrepès: 7-11,5 kg. Obesitat: 5-9 kg.", ref:"Capítol 5.3" },
+        { type:"multiple", question:"Quin dels següents NO forma part del pes guanyat durant l'embaràs?", options:["El nadó i la placenta","El líquid amniòtic","Greix corporal acumulat abans de la concepció","El creixement de l'úter"], correct:2, explanation:"El greix previ no compta com a guany gestacional.", ref:"Capítol 5.2" },
+        { type:"truefalse", question:"Un guany de pes superior al recomanat s'associa amb més risc de macrosomia i cesària.", correct:true, explanation:"VERITAT. Un metanàlisi de JAMA (2017) ho va confirmar amb més d'1,3 milions d'embarassos.", ref:"Capítol 5.3" },
+        { type:"multiple", question:"Davant d'un augment ràpid de pes amb inflor sobtada de cara o mans i mal de cap intens, quina és la conducta correcta?", options:["Reduir la ingesta d'aigua","Fer dieta restrictiva","Sol·licitar valoració urgent","Esperar a la propera visita"], correct:2, explanation:"Aquests símptomes poden indicar preeclàmpsia. Cal valoració urgent.", ref:"Capítol 5.9" }
+      ]
+    },
+    {
+      id: 6, title: "Aliments recomanats",
+      exercises: [
+        { type:"multiple", question:"Segons la guia, quina freqüència orientativa es recomana per als llegums?", options:["1 cop al dia","3-4 vegades per setmana","1 cop al mes","Només en dietes vegetarianes"], correct:1, explanation:"Es recomana consumir llegums 3-4 vegades per setmana.", ref:"Capítol 6.2" },
+        { type:"match", question:"Associa cada grup d'aliments amb la seva recomanació:", left:["Verdures","Fruita","Lactis","Ous"], right:["Cada dia, preferentment dinar i sopar","2-3 racions al dia","2-3 racions al dia (pasteuritzats)","3-5 cops/setmana, ben cuinats"], correct:[0,1,2,3], explanation:"Aquestes són orientacions generals per a una dieta variada i segura.", ref:"Capítol 6.2" },
+        { type:"multiple", question:"Si uses una beguda vegetal com a substitut de la llet, quina opció és més adequada?", options:["Beguda d'arròs sense enriquir","Beguda de soja enriquida en calci i vitamina D","Qualsevol beguda vegetal","Beguda de civada sense enriquir"], correct:1, explanation:"La beguda de soja enriquida és la més recomanada pel seu contingut proteic similar a la llet.", ref:"Capítol 6.3" },
+        { type:"truefalse", question:"És recomanable substituir la fruita sencera per suc de fruita durant l'embaràs.", correct:false, explanation:"FALS. És preferible consumir la fruita sencera perquè conserva la fibra i proporciona més sacietat.", ref:"Capítol 6.3" }
+      ]
+    },
+    {
+      id: 7, title: "Seguretat alimentària",
+      exercises: [
+        { type:"multiple", question:"Quins peixos cal evitar durant l'embaràs pel seu alt contingut en mercuri?", options:["Salmó, sardina i lluç","Peix espasa, tauró, tonyina vermella i lluç de riu","Bacallà i truita de riu","Tots els peixos estan prohibits"], correct:1, explanation:"Cal evitar les espècies amb alt contingut en mercuri segons l'AESAN.", ref:"Capítol 7.2 i Annex 6" },
+        { type:"match", question:"Associa cada aliment amb el motiu per evitar-lo:", left:["Alcohol","Sushi/peix cru","Fetge","Llet crua"], right:["No hi ha quantitat segura","Risc d'infeccions i paràsits","Excés de vitamina A (retinol)","Risc de listeriosi"], correct:[0,1,2,3], explanation:"Cada aliment té un risc específic que es pot prevenir evitant-ne el consum o cuinant-lo bé.", ref:"Capítol 7.2" },
+        { type:"truefalse", question:"Congelar els aliments elimina tots els riscos microbiològics com la listèria.", correct:false, explanation:"FALS. La congelació no elimina tots els bacteris ni substitueix una cocció correcta.", ref:"Capítol 7.8" },
+        { type:"multiple", question:"Quina és la dosi màxima recomanada de cafeïna durant l'embaràs?", options:["50 mg/dia","100 mg/dia","200 mg/dia","400 mg/dia"], correct:2, explanation:"No s'ha de superar els 200 mg/dia de cafeïna sumant TOTES les fonts.", ref:"Capítol 7.3 i Annex 20" },
+        { type:"case", question:"L'Anna, embarassada de 16 setmanes, surt a dinar. Quina opció és la més segura?", options:["Sushi variat amb salmó cru","Tàrtar de vedella amb maionesa casolana","Lluç a la planxa amb patata i verdures ben cuinats","Amanida de bossa amb formatge blau artesà"], correct:2, explanation:"El lluç a la planxa amb guarnicions cuinades és l'opció segura. La resta comporta riscos microbiològics.", ref:"Capítol 7.6" }
+      ]
+    },
+    {
+      id: 8, title: "Símptomes freqüents",
+      exercises: [
+        { type:"match", question:"Associa cada símptoma amb l'estratègia nutricional recomanada:", left:["Nàusees","Restrenyiment","Acidesa","Fatiga"], right:["Àpats petits, aliments suaus i hidratació","Fibra progressiva, aigua i activitat física","Àpats menys abundants, no estirar-se després","Proteïna, hidratació i revisar possibles dèficits"], correct:[0,1,2,3], explanation:"Cada símptoma té la seva estratègia específica de maneig nutricional.", ref:"Capítol 8.12" },
+        { type:"multiple", question:"Quina planta pot ajudar amb nàusees lleus, però cal consultar abans d'usar en dosis medicinals?", options:["Sàlvia","Regalèssia","Gingebre","Sen"], correct:2, explanation:"El gingebre alimentari pot ajudar amb nàusees lleus. Altres plantes com sàlvia o sen s'han d'evitar.", ref:"Capítol 8.2" },
+        { type:"truefalse", question:"La pica (ganes de menjar gel, terra o guix) sempre indica una carència nutricional.", correct:false, explanation:"FALS. POT coexistir amb dèficits (especialment de ferro), però no sempre els indica. Cal comentar-ho amb l'equip sanitari.", ref:"Capítol 8.13" },
+        { type:"case", question:"La Maria, de 9 setmanes, té nàusees intenses, no pot retenir líquids des de fa 2 dies i ha perdut 3 kg. Quina és la conducta correcta?", options:["Provar més infusions de gingebre a casa","Esperar uns dies a veure si millora","Sol·licitar valoració urgent","Fer dejuni fins que se li passi"], correct:2, explanation:"Aquests símptomes suggereixen hiperèmesi gravídica amb deshidratació. Cal valoració urgent.", ref:"Capítol 8.13" }
+      ]
+    },
+    {
+      id: 9, title: "Activitat física",
+      exercises: [
+        { type:"multiple", question:"Quants minuts setmanals d'activitat física moderada es recomanen durant l'embaràs?", options:["30 minuts","60 minuts","150 minuts","300 minuts"], correct:2, explanation:"Es recomanen almenys 150 minuts setmanals d'activitat física d'intensitat moderada.", ref:"Capítol 9.2" },
+        { type:"truefalse", question:"L'entrenament de força està contraindicat durant l'embaràs.", correct:false, explanation:"FALS. L'entrenament de força adaptat és segur i beneficiós per mantenir la massa muscular i la postura.", ref:"Capítol 9.3" },
+        { type:"match", question:"Associa cada trimestre amb l'objectiu principal de l'exercici:", left:["Primer trimestre","Segon trimestre","Tercer trimestre"], right:["Mantenir el moviment adaptant-lo al cansament","Consolidar rutina amb aeròbic, força i mobilitat","Prioritzar comoditat i reduir impacte"], correct:[0,1,2], explanation:"L'exercici s'ha d'adaptar a l'evolució de l'embaràs i la tolerància.", ref:"Capítol 9.5" },
+        { type:"multiple", question:"Quin d'aquests senyals requereix ATURAR l'exercici immediatament?", options:["Una mica de fatiga normal","Poder mantenir una conversa","Sagnat vaginal o pèrdua de líquid","Ganes d'orinar més freqüents"], correct:2, explanation:"Sagnat vaginal, pèrdua de líquid o contraccions doloroses són senyals d'alarma.", ref:"Capítol 9.10" }
+      ]
+    },
+    {
+      id: 10, title: "Suplementació",
+      exercises: [
+        { type:"multiple", question:"Quin complement és IMPRESCINDIBLE en una dona embarassada amb dieta vegana?", options:["Vitamina C","Vitamina B12","Vitamina E","Biotina"], correct:1, explanation:"La vitamina B12 és imprescindible en dietes veganes durant l'embaràs.", ref:"Capítol 10.4" },
+        { type:"match", question:"Associa cada complement amb la seva indicació principal:", left:["Àcid fòlic","Ferro","Iode","DHA"], right:["Prevenir defectes del tub neural","Segons anèmia/ferritina","Funció tiroïdal (segons dieta)","Desenvolupament cerebral si poc peix"], correct:[0,1,2,3], explanation:"La suplementació s'ha d'individualitzar segons la dieta i les analítiques.", ref:"Capítol 10.2" },
+        { type:"truefalse", question:"Com més complements es prenguin durant l'embaràs, millor per al nadó.", correct:false, explanation:"FALS. Cal prendre els adequats en la dosi correcta, evitant duplicitats i megadosis.", ref:"Capítol 10.9" },
+        { type:"multiple", question:"Què es recomana respecte a la creatina durant l'embaràs?", options:["És segura i recomanada per a totes","No es recomana de manera rutinària per manca d'evidència","És imprescindible en embarassades actives","Només es pot prendre al primer trimestre"], correct:1, explanation:"La creatina no es recomana de manera rutinària per manca d'evidència clínica suficient.", ref:"Capítol 10.5" }
+      ]
+    },
+    {
+      id: 11, title: "Situacions especials",
+      exercises: [
+        { type:"case", question:"La Laia, de 26 setmanes, acaba de ser diagnosticada de diabetis gestacional. Quina és l'estratègia nutricional correcta?", options:["Eliminar completament els hidrats","Distribuir hidrats de qualitat al llarg del dia, combinats amb proteïna i verdures","Menjar només proteïnes i greixos","Fer una dieta cetogènica estricta"], correct:1, explanation:"L'objectiu NO és eliminar els hidrats, sinó distribuir-los i triar fonts de qualitat.", ref:"Capítol 11.3" },
+        { type:"multiple", question:"En una dona amb hipotiroïdisme i llevotiroxina, quina precaució cal tenir amb els complements?", options:["Prendre ferro i calci juntament amb la llevotiroxina","Separar la llevotiroxina del ferro i el calci (habitualment 4 hores)","Eliminar tot el iode de la dieta","No cal cap precaució especial"], correct:1, explanation:"La llevotiroxina s'ha de separar del ferro i el calci (habitualment 4 hores).", ref:"Capítol 11.7" },
+        { type:"match", question:"Associa cada situació amb la seva prioritat principal:", left:["Dieta vegana","Diabetis gestacional","Baix pes","Cirurgia bariàtrica prèvia"], right:["Assegurar proteïna i nutrients crítics (B12)","Distribuir hidrats i control glucèmic","Incrementar energia i proteïna progressivament","Seguiment nutricional i analític específic"], correct:[0,1,2,3], explanation:"Cada situació requereix un enfocament nutricional específic i individualitzat.", ref:"Capítol 11.11" },
+        { type:"truefalse", question:"En un embaràs múltiple (bessons), la mare ha de menjar el doble.", correct:false, explanation:"FALS. No significa menjar el doble, sinó cobrir unes necessitats més elevades amb una alimentació ben planificada.", ref:"Capítol 11.8" }
+      ]
+    },
+    {
+      id: 12, title: "Mites freqüents",
+      exercises: [
+        { type:"multiple", question:"Quin d'aquests mites sobre nutrició i embaràs és CERT?", options:["Cal menjar per dos","La fruita sencera engreixa perquè té sucre","El cafè no està prohibit, però cal controlar la cafeïna total","Tots els peixos són perillosos"], correct:2, explanation:"El cafè no està prohibit: el límit és de 200 mg/dia de cafeïna total.", ref:"Capítol 12.2" },
+        { type:"match", question:"Associa cada mite amb la seva realitat:", left:["Cal eliminar els hidrats","Natural = segur","Els complements substitueixen una bona dieta","La fruita seca provoca al·lèrgies al nadó"], right:["Són font important d'energia; triar fonts de qualitat","Plantes i complements poden estar contraindicats","Només complementen necessitats concretes","Poden formar part d'una dieta saludable (sense al·lèrgia pròpia)"], correct:[0,1,2,3], explanation:"Desmuntar mites és clau per prendre decisions basades en l'evidència.", ref:"Capítol 12.2" },
+        { type:"truefalse", question:"Una dieta vegetariana o vegana és incompatible amb un embaràs saludable.", correct:false, explanation:"FALS. Pot ser saludable si està ben planificada, amb suplementació necessària (B12) i seguiment professional.", ref:"Capítol 12.2" },
+        { type:"multiple", question:"Quin és el missatge correcte sobre la perfecció en l'alimentació durant l'embaràs?", options:["Cada àpat ha de ser perfecte","Importen els hàbits sostinguts, no un àpat aïllat","Si un dia es menja malament, l'embaràs ja està compromès","Cal seguir tots els consells que es rebin"], correct:1, explanation:"Importen els patrons sostinguts, no un àpat o dia aïllat.", ref:"Capítol 12.2" }
+      ]
+    },
+    {
+      id: 13, title: "Recomanacions finals",
+      exercises: [
+        { type:"multiple", question:"Quantes de les '10 claus per a una alimentació saludable' durant l'embaràs fan referència a eliminar grups d'aliments?", options:["Tres claus","Una clau","Cap clau","Cinc claus"], correct:2, explanation:"CAP de les 10 claus recomana eliminar grups d'aliments.", ref:"Capítol 13.2" },
+        { type:"match", question:"Associa cada clau amb la seva acció concreta:", left:["Clau 1: Menja millor, no per dos","Clau 6: Seguretat alimentària","Clau 7: Suplementació","Clau 10: Confiança en professionals"], right:["Prioritzar qualitat i quantitat suficient","Rentar, cuinar i conservar correctament","Complementar, no substituir la dieta","Informació basada en evidència"], correct:[0,1,2,3], explanation:"Les 10 claus integren qualitat, seguretat, suplementació adequada i confiança en l'evidència.", ref:"Capítol 13.2" },
+        { type:"truefalse", question:"Durant el part, cal fer dejuni preventiu per si es necessita anestèsia.", correct:false, explanation:"FALS. No s'ha de fer dejuni preventiu ni prendre productes per induir el part sense indicació.", ref:"Capítol 13.5" },
+        { type:"case", question:"L'Emma, de 34 setmanes, nota una disminució clara dels moviments del nadó respecte als últims dies. Què ha de fer?", options:["Esperar 24 hores a veure si torna a moure's","Menjar xocolata per estimular el nadó","Sol·licitar valoració immediata","Fer exercici intens per activar el nadó"], correct:2, explanation:"La disminució dels moviments fetals habituals és un senyal d'alarma que requereix valoració immediata.", ref:"Capítol 9.10 i Annex 12" }
+      ]
+    },
+    {
+      id: 14, title: "Annexos i Recursos Pràctics",
+      exercises: [
+        { type:"multiple", question:"Segons l'Annex 6, quins peixos cal evitar durant l'embaràs pel seu alt contingut en mercuri?", options:["Salmó, sardina i lluç","Peix espasa, tauró, tonyina vermella i lluç de riu","Bacallà i truita de riu","Llobarro i rap"], correct:1, explanation:"L'AESAN recomana evitar el peix espasa/emperador, tauró, tonyina vermella i lluç de riu.", ref:"Annex 6" },
+        { type:"match", question:"Segons l'Annex 19 (Equivalències), associa l'aliment amb la seva alternativa pràctica:", left:["70g d'arròs sec","150g de peix","250mL de llet","15g d'oli"], right:["250-300g de patata o 80-90g de pa","150g de pollastre o 180g de tofu","Beguda de soja enriquida o 250g de iogurt","25-30g de fruita seca o 80-100g d'alvocat"], correct:[0,1,2,3], explanation:"Aquestes equivalències ajuden a variar la dieta mantenint l'aportació nutricional.", ref:"Annex 19" },
+        { type:"multiple", question:"Segons l'Annex 20, quina és la quantitat màxima de cafeïna diària durant l'embaràs?", options:["50 mg","100 mg","200 mg","400 mg"], correct:2, explanation:"No s'han de superar els 200 mg/dia sumant totes les fonts (cafè, te, refrescos, xocolata).", ref:"Annex 20" },
+        { type:"case", question:"Segons l'Annex 12 (Senyals d'alarma), la Maria nota picor persistent als palmells i plantes dels peus a la nit, sense erupció. Què ha de fer?", options:["Aplicar una crema hidratant i esperar","Sol·licitar valoració el mateix dia","Anar a urgències immediatament (trucar al 112)","No fer res, és normal al tercer trimestre"], correct:1, explanation:"La picor persistent als palmells i plantes pot indicar colèstasi intrahepàtica gestacional i requereix valoració el mateix dia.", ref:"Annex 12" },
+        { type:"truefalse", question:"Segons l'Annex 28 (Resum en una pàgina), cal menjar per dos per assegurar el creixement del nadó.", correct:false, explanation:"FALS. El resum indica: 'Menja millor, no per dos'. Cal prioritzar la qualitat i una quantitat suficient.", ref:"Annex 28" },
+        { type:"multiple", question:"Segons l'Annex 8 (Llista de comprovació), quina d'aquestes accions és correcta per a la seguretat alimentària?", options:["Descongelar els aliments a temperatura ambient","Mantenir els aliments crus separats dels cuinats","Rentar el pollastre cru abans de cuinar-lo","Reescalfar les sobres només fins que estiguin tibies"], correct:1, explanation:"Cal mantenir els aliments crus separats dels cuinats per evitar la contaminació encreuada.", ref:"Annex 8" },
+        { type:"match", question:"Segons l'Annex 11 (Com construir un plat saludable), quins elements hauria d'incloure un àpat principal?", left:["Base del plat","Proteïna","Hidrats de carboni","Complement"], right:["Verdures i hortalisses","Ou ben quallat, peix, llegums o tofu","Arròs, patata, pasta o pa integral","Fruita o lacti pasteuritzat i aigua"], correct:[0,1,2,3], explanation:"Un plat saludable combina verdures, proteïna, hidrats de qualitat i un greix saludable, amb aigua com a beguda.", ref:"Annex 11" }
+      ]
+    }
+  ]
+};
+
+// ============ ESTAT I PERSISTÈNCIA ============
+const STORAGE_KEY = "nutricio_embaras_progres_v3";
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : { answers: {}, currentView: "home", printMode: false, selectedForPrint: {} };
+  } catch(e) {
+    return { answers: {}, currentView: "home", printMode: false, selectedForPrint: {} };
+  }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// ============ RENDERITZAT ============
+const app = document.getElementById("app");
+
+function render() {
+  if (state.currentView === "home") renderHome();
+  else if (state.currentView === "print-all") renderPrintAll();
+  else renderChapter(state.currentView);
+}
+
+function renderHome() {
+  const totalEx = DATA.chapters.reduce((s,c) => s + c.exercises.length, 0);
+  const doneEx = Object.keys(state.answers).filter(k => state.answers[k].checked).length;
+  const correctEx = Object.keys(state.answers).filter(k => state.answers[k].correct).length;
+
+  let chaptersHTML = DATA.chapters.map(ch => {
+    const done = ch.exercises.filter((_,i) => state.answers[`${ch.id}-${i}`]?.checked).length;
+    const pct = Math.round((done / ch.exercises.length) * 100);
+    const completed = pct === 100;
+    const isChecked = state.selectedForPrint[ch.id] ? 'checked' : '';
+    
+    return `
+      <div class="chapter-card ${completed ? 'completed' : ''}" onclick="openChapter(${ch.id})">
+        <input type="checkbox" class="print-check" title="Seleccionar per imprimir" 
+               ${isChecked} onclick="event.stopPropagation(); togglePrintChapter(${ch.id})">
+        <h3><span class="num">${ch.id}</span>${ch.title}</h3>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="progress-text">${done}/${ch.exercises.length} exercicis · ${pct}%</div>
+      </div>
+    `;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="control-center">
+      <h2 style="margin-bottom:1rem;">📊 Centre de control</h2>
+      <div class="global-stats">
+        <div class="stat-card">
+          <div class="value">${doneEx}/${totalEx}</div>
+          <div class="label">Exercicis fets</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">${correctEx}</div>
+          <div class="label">Encertades</div>
+        </div>
+        <div class="stat-card">
+          <div class="value">${totalEx > 0 ? Math.round((correctEx/totalEx)*100) : 0}%</div>
+          <div class="label">Taxa d'encert</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-print" onclick="togglePrintMode()">🖨️ ${state.printMode ? 'Sortir del mode impressió' : 'Preparar full per imprimir'}</button>
+        ${state.printMode ? `<button class="btn-primary" onclick="state.currentView='print-all'; saveState(); render();">📄 Generar full amb els capítols seleccionats</button>` : ''}
+        <button class="btn-secondary" onclick="exportProgress()">💾 Exportar progrés</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()">📂 Importar progrés</button>
+        <input type="file" id="importFile" style="display:none" accept=".json" onchange="importProgress(event)">
+        <button class="btn-danger" onclick="resetProgress()">🗑️ Reiniciar tot</button>
+      </div>
+      ${state.printMode ? '<p style="margin-bottom:1rem; color:#059669; font-weight:500;">✅ Mode impressió activat. Marca els capítols que vulguis i prem "Generar full amb els capítols seleccionats".</p>' : ''}
+      <h3 style="margin-bottom:1rem;">Capítols ${state.printMode ? '(marca els que vulguis imprimir)' : ''}</h3>
+      <div class="chapter-grid">${chaptersHTML}</div>
+    </div>
+  `;
+}
+
+function renderPrintAll() {
+  const selectedChapters = DATA.chapters.filter(ch => state.selectedForPrint[ch.id]);
+  if (selectedChapters.length === 0) {
+    alert("No has seleccionat cap capítol per imprimir. Marca'n almenys un al centre de control.");
+    state.currentView = "home";
+    render();
+    return;
+  }
+
+  const typeLabels = { multiple: "Selecció múltiple", truefalse: "Vertader / Fals", match: "Associar parelles", case: "Cas pràctic" };
+
+  let allExercisesHTML = selectedChapters.map(ch => {
+    let chHTML = `<div style="margin-bottom: 2rem; page-break-before: always;">`;
+    chHTML += `<h2 style="border-bottom: 2px solid #2c5282; padding-bottom: 0.5rem; margin-bottom: 1rem; color: #1e293b;">Capítol ${ch.id}: ${ch.title}</h2>`;
+
+    chHTML += ch.exercises.map((ex, i) => {
+      let qHTML = `<div style="margin-bottom: 1.5rem; page-break-inside: avoid;">`;
+
+      if (ex.type === "case") {
+        qHTML += `<div class="case-box" style="margin-bottom:0.5rem;"><strong>📋 Cas pràctic</strong><br>${ex.question}</div>`;
+      } else {
+        qHTML += `<div class="question" style="font-size: 1rem; font-weight: 600;">${i + 1}. [${typeLabels[ex.type]}] ${ex.question}</div>`;
+      }
+
+      if (ex.type === "multiple" || ex.type === "truefalse" || ex.type === "case") {
+        const opts = ex.type === "truefalse" ? ["Vertader", "Fals"] : ex.options;
+        qHTML += `<div class="options">`;
+        opts.forEach((opt, j) => {
+          qHTML += `<div style="margin-bottom:0.3rem; font-size: 0.95rem;"><span style="display:inline-block; width: 16px; height: 16px; border: 1px solid #999; border-radius: 50%; vertical-align: middle; margin-right: 8px;"></span> ${String.fromCharCode(97+j)}) ${opt}</div>`;
+        });
+        qHTML += `</div>`;
+      } else if (ex.type === "match") {
+        qHTML += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:0.9rem; margin-top: 0.5rem;">`;
+        qHTML += `<div><strong>Concepte:</strong><br>${ex.left.map((item, idx) => `${idx+1}. ${item}`).join('<br>')}</div>`;
+        qHTML += `<div><strong>Opcions:</strong><br>${ex.right.map((r, idx) => `${String.fromCharCode(97+idx)}) ${r}`).join('<br>')}</div>`;
+        qHTML += `</div>`;
+      }
+
+      qHTML += `<div style="margin-top:0.8rem; height:1.5rem; border-bottom: 1px dashed #999; width: 100%;"></div>`;
+      qHTML += `</div>`;
+      return qHTML;
+    }).join("");
+
+    chHTML += `</div>`;
+    return chHTML;
+  }).join("");
+
+  app.innerHTML = `
+    <div class="exercise-view">
+      <div class="exercise-header">
+        <h2>🖨️ Full d'exercicis per imprimir (${selectedChapters.length} capítols seleccionats)</h2>
+      </div>
+      ${allExercisesHTML}
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goHome()">← Tornar al centre</button>
+        <button class="btn-primary" onclick="window.print()">🖨️ Imprimir tot el seleccionat</button>
+      </div>
+    </div>
+  `;
+}
+
+function togglePrintChapter(id) {
+  state.selectedForPrint[id] = !state.selectedForPrint[id];
+  saveState();
+  render();
+}
+
+function togglePrintMode() {
+  state.printMode = !state.printMode;
+  saveState();
+  render();
+}
+
+function openChapter(id) {
+  state.currentView = id;
+  state.currentExercise = 0;
+  saveState();
+  render();
+}
+
+function renderChapter(chapterId) {
+  const ch = DATA.chapters.find(c => c.id === chapterId);
+  if (!ch) { state.currentView = "home"; render(); return; }
+  
+  // MODE IMPRESSIÓ INDIVIDUAL (si s'entra directament a un capítol en mode impressió)
+  if (state.printMode) {
+    const typeLabels = { multiple: "Selecció múltiple", truefalse: "Vertader / Fals", match: "Associar parelles", case: "Cas pràctic" };
+    let allExercisesHTML = ch.exercises.map((ex, i) => {
+      let qHTML = `<div style="margin-bottom: 1.5rem; page-break-inside: avoid;">`;
+      qHTML += `<div class="question">${i + 1}. [${typeLabels[ex.type]}] ${ex.question}</div>`;
+      
+      if (ex.type === "multiple" || ex.type === "truefalse" || ex.type === "case") {
+        const opts = ex.type === "truefalse" ? ["Vertader", "Fals"] : ex.options;
+        qHTML += `<div class="options">`;
+        opts.forEach((opt, j) => {
+          qHTML += `<div class="option" style="margin-bottom:0.3rem;"><input type="checkbox" disabled> <span class="option-label">${String.fromCharCode(97+j)}) ${opt}</span></div>`;
+        });
+        qHTML += `</div>`;
+      } else if (ex.type === "match") {
+        qHTML += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:0.9rem;">`;
+        qHTML += `<div><strong>Concepte:</strong><br>${ex.left.join('<br>')}</div>`;
+        qHTML += `<div><strong>Opcions:</strong><br>${ex.right.join('<br>')}</div>`;
+        qHTML += `</div>`;
+      }
+      
+      if (ex.type === "case") {
+         qHTML = qHTML.replace(`<div class="question">`, `<div class="case-box" style="margin-bottom:0.5rem;"><strong>📋 Cas pràctic</strong><br>`).replace(`</div>`, `</div>`);
+      }
+      
+      qHTML += `<div class="print-answer-space" style="margin-top:0.5rem; height:1.5rem;"></div>`;
+      qHTML += `</div>`;
+      return qHTML;
+    }).join("");
+
+    app.innerHTML = `
+      <div class="exercise-view">
+        <div class="exercise-header">
+          <h2>Capítol ${ch.id}: ${ch.title} (Full d'exercicis)</h2>
+        </div>
+        ${allExercisesHTML}
+        <div class="nav-buttons">
+          <button class="btn-secondary" onclick="goHome()">← Tornar al centre</button>
+          <button class="btn-primary" onclick="window.print()">🖨️ Imprimir aquest full</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // MODE NORMAL INTERACTIU
+  const idx = state.currentExercise || 0;
+  const ex = ch.exercises[idx];
+  const key = `${ch.id}-${idx}`;
+  const ans = state.answers[key] || { selected: null, checked: false, correct: false };
+
+  let questionHTML = "";
+  if (ex.type === "multiple" || ex.type === "truefalse") {
+    const opts = ex.type === "truefalse" ? ["Vertader", "Fals"] : ex.options;
+    questionHTML = `
+      <div class="question">${idx + 1}. ${ex.question}</div>
+      <div class="options">
+        ${opts.map((opt, i) => {
+          let cls = "option";
+          if (ans.checked) {
+            if (i === ex.correct) cls += " correct";
+            else if (ans.selected === i) cls += " incorrect";
+          } else if (ans.selected === i) cls += " selected";
+          return `
+            <label class="${cls}" onclick="${ans.checked ? '' : `selectOption(${i})`}">
+              <input type="radio" name="opt" ${ans.selected === i ? 'checked' : ''} ${ans.checked ? 'disabled' : ''}>
+              <span class="option-label">${opt}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+  } else if (ex.type === "match") {
+    questionHTML = `
+      <div class="question">${idx + 1}. ${ex.question}</div>
+      <div class="matching-grid">
+        <div class="match-col">
+          <h4>Concepte</h4>
+          ${ex.left.map((item, i) => `
+            <div class="match-item">
+              <strong>${item}</strong>
+              <select onchange="selectMatch(${i}, this.value)" ${ans.checked ? 'disabled' : ''}>
+                <option value="">-- Selecciona --</option>
+                ${ex.right.map((r, j) => `
+                  <option value="${j}" ${ans.selected && ans.selected[i] == j ? 'selected' : ''}>${r}</option>
+                `).join("")}
+              </select>
+            </div>
+          `).join("")}
+        </div>
+        <div class="match-col">
+          <h4>Opcions disponibles</h4>
+          ${ex.right.map((r, i) => `<div class="match-item">${r}</div>`).join("")}
+        </div>
+      </div>
+    `;
+  } else if (ex.type === "case") {
+    questionHTML = `
+      <div class="case-box"><strong>📋 Cas pràctic</strong>${ex.question}</div>
+      <div class="options">
+        ${ex.options.map((opt, i) => {
+          let cls = "option";
+          if (ans.checked) {
+            if (i === ex.correct) cls += " correct";
+            else if (ans.selected === i) cls += " incorrect";
+          } else if (ans.selected === i) cls += " selected";
+          return `
+            <label class="${cls}" onclick="${ans.checked ? '' : `selectOption(${i})`}">
+              <input type="radio" name="opt" ${ans.selected === i ? 'checked' : ''} ${ans.checked ? 'disabled' : ''}>
+              <span class="option-label">${opt}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  let feedbackHTML = "";
+  if (ans.checked) {
+    feedbackHTML = `
+      <div class="feedback show ${ans.correct ? 'correct' : 'incorrect'}">
+        <h4>${ans.correct ? '✅ Correcte!' : '❌ No del tot...'}</h4>
+        <p>${ex.explanation}</p>
+        <div class="ref">📖 ${ex.ref}</div>
+      </div>
+    `;
+  }
+
+  const typeLabels = {
+    multiple: "Selecció múltiple",
+    truefalse: "Vertader / Fals",
+    match: "Associar parelles",
+    case: "Cas pràctic"
+  };
+
+  app.innerHTML = `
+    <div class="exercise-view">
+      <div class="exercise-header">
+        <h2>Capítol ${ch.id}: ${ch.title}</h2>
+        <div class="exercise-counter">${idx + 1} / ${ch.exercises.length}</div>
+      </div>
+      <span class="exercise-type">${typeLabels[ex.type]}</span>
+      ${questionHTML}
+      ${feedbackHTML}
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goHome()">← Tornar al centre</button>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          ${idx > 0 ? `<button class="btn-secondary" onclick="prevExercise()">← Anterior</button>` : ''}
+          ${!ans.checked ? `<button class="btn-primary" onclick="checkAnswer()">Comprovar</button>` : ''}
+          ${idx < ch.exercises.length - 1 ? `<button class="btn-primary" onclick="nextExercise()">Següent →</button>` : `<button class="btn-primary" onclick="goHome()">Finalitzar ✓</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============ ACCIONS ============
+function selectOption(i) {
+  const key = `${state.currentView}-${state.currentExercise}`;
+  if (!state.answers[key]) state.answers[key] = {};
+  state.answers[key].selected = i;
+  saveState();
+  render();
+}
+
+function selectMatch(idx, val) {
+  const key = `${state.currentView}-${state.currentExercise}`;
+  if (!state.answers[key]) state.answers[key] = {};
+  if (!state.answers[key].selected) state.answers[key].selected = {};
+  state.answers[key].selected[idx] = val === "" ? null : parseInt(val);
+  saveState();
+}
+
+function checkAnswer() {
+  const key = `${state.currentView}-${state.currentExercise}`;
+  const ch = DATA.chapters.find(c => c.id === state.currentView);
+  const ex = ch.exercises[state.currentExercise];
+  const ans = state.answers[key] || {};
+
+  if (ex.type === "multiple" || ex.type === "truefalse" || ex.type === "case") {
+    if (ans.selected === undefined || ans.selected === null) {
+      alert("Selecciona una opció abans de comprovar.");
+      return;
+    }
+    ans.correct = ans.selected === ex.correct;
+  } else if (ex.type === "match") {
+    if (!ans.selected || Object.keys(ans.selected).length < ex.left.length ||
+        Object.values(ans.selected).some(v => v === null)) {
+      alert("Completa totes les associacions abans de comprovar.");
+      return;
+    }
+    ans.correct = ex.correct.every((c, i) => ans.selected[i] === c);
+  }
+  ans.checked = true;
+  state.answers[key] = ans;
+  saveState();
+  render();
+}
+
+function nextExercise() {
+  const ch = DATA.chapters.find(c => c.id === state.currentView);
+  if (state.currentExercise < ch.exercises.length - 1) {
+    state.currentExercise++;
+    saveState();
+    render();
+  }
+}
+
+function prevExercise() {
+  if (state.currentExercise > 0) {
+    state.currentExercise--;
+    saveState();
+    render();
+  }
+}
+
+function goHome() {
+  state.currentView = "home";
+  saveState();
+  render();
+}
+
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `progres_nutricio_embaras_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importProgress(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      saveState();
+      render();
+      alert("Progrés importat correctament!");
+    } catch(err) {
+      alert("Error: fitxer no vàlid.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetProgress() {
+  if (confirm("Segur que vols esborrar tot el progrés? Aquesta acció no es pot desfer.")) {
+    state = { answers: {}, currentView: "home", printMode: false, selectedForPrint: {} };
+    saveState();
+    render();
+  }
+}
+
+// ============ INICI ============
+render();
+</script>
+</body>
+</html>
