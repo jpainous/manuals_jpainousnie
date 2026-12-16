@@ -52,6 +52,17 @@
             margin-top: 30px;
         }
 
+        /* LOGO FIXE A LA PART SUPERIOR ESQUERRA */
+        .presentation-logo {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 80px; /* Mida calculada: visible però no intrusiva */
+            height: auto;
+            z-index: 100;
+            pointer-events: none; /* Evita que bloqueji clics si per casualitat s'encavalca amb alguna cosa */
+        }
+
         /* BOTÓ D'ÍNDEX FLOTANT */
         #indexBtn {
             position: fixed;
@@ -192,6 +203,9 @@
     </style>
 </head>
 <body>
+
+    <!-- LOGO FIXE A TOTES LES DIAPOSITIVES -->
+    <img src="https://jpainous.github.io/manuals_jpainousnie/logo_jpnie0.png" alt="Logo Josep Painous" class="presentation-logo">
 
     <!-- BOTÓ D'ÍNDEX -->
     <button id="indexBtn" title="Obrir índex (tecla I)" onclick="toggleIndex()">☰</button>
@@ -843,7 +857,6 @@
         document.addEventListener('keydown', (e) => {
             // Tecla 'I' per obrir/tancar l'índex
             if (e.key === 'i' || e.key === 'I') {
-                // Evitar conflicte si s'està escrivint en algun input
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
                 toggleIndex();
             }
