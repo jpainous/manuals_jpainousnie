@@ -51,25 +51,177 @@
             color: #64748b;
             margin-top: 30px;
         }
-        .reveal .slides section .fragment.fade-up {
-            transition: all 0.5s ease;
+
+        /* BOTÓ D'ÍNDEX FLOTANT */
+        #indexBtn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.4em;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #indexBtn:hover {
+            background: #1a365d;
+            transform: scale(1.08);
+        }
+        #indexBtn.open {
+            background: var(--secondary-color);
+        }
+
+        /* PANELL LATERAL D'ÍNDEX */
+        #indexPanel {
+            position: fixed;
+            top: 0;
+            right: -420px;
+            width: 400px;
+            max-width: 90vw;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+            z-index: 99;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+            padding: 20px 25px 40px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        #indexPanel.open {
+            right: 0;
+        }
+        #indexPanel h2 {
+            color: var(--primary-color);
+            font-size: 1.3em;
+            margin-bottom: 5px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #indexPanel .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #64748b;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            line-height: 1;
+        }
+        #indexPanel .close-btn:hover {
+            color: #dc2626;
+        }
+        #indexPanel .hint {
+            font-size: 0.75em;
+            color: #64748b;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        #indexPanel .chapter {
+            margin-bottom: 15px;
+        }
+        #indexPanel .chapter-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 0.9em;
+            padding: 6px 10px;
+            background: #f1f5f9;
+            border-left: 3px solid var(--secondary-color);
+            border-radius: 3px;
+            margin-bottom: 5px;
+        }
+        #indexPanel .slide-item {
+            display: block;
+            padding: 7px 10px 7px 25px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 0.85em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-left: 3px solid transparent;
+            margin-left: 5px;
+        }
+        #indexPanel .slide-item:hover {
+            background: #f0f9fa;
+            color: var(--primary-color);
+            border-left-color: var(--secondary-color);
+        }
+        #indexPanel .slide-item.current {
+            background: #dbeafe;
+            color: var(--primary-color);
+            font-weight: 600;
+            border-left-color: var(--primary-color);
+        }
+        #indexPanel .slide-item .num {
+            display: inline-block;
+            width: 22px;
+            color: #94a3b8;
+            font-size: 0.85em;
+        }
+
+        /* OVERLAY QUAN EL PANELL ÉS OBERT */
+        #indexOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.3);
+            z-index: 98;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        #indexOverlay.open {
+            opacity: 1;
+            pointer-events: auto;
         }
     </style>
 </head>
 <body>
+
+    <!-- BOTÓ D'ÍNDEX -->
+    <button id="indexBtn" title="Obrir índex (tecla I)" onclick="toggleIndex()">☰</button>
+
+    <!-- OVERLAY -->
+    <div id="indexOverlay" onclick="closeIndex()"></div>
+
+    <!-- PANELL D'ÍNDEX -->
+    <div id="indexPanel">
+        <h2>
+            <span>📑 Índex de la presentació</span>
+            <button class="close-btn" onclick="closeIndex()" title="Tancar (Esc)">✕</button>
+        </h2>
+        <div class="hint">Fes clic a qualsevol diapositiva per saltar-hi directament.</div>
+        <div id="indexContent"></div>
+    </div>
+
     <div class="reveal">
         <div class="slides">
 
-            <!-- DIAPOSITIVA 1: PORTADA -->
-            <section>
+            <!-- 0: PORTADA -->
+            <section data-title="Portada">
                 <h1>🤰 Nutrició i Embaràs</h1>
                 <h3>Guia completa per acompanyar cada etapa</h3>
                 <p>Material educatiu basat en l'evidència científica</p>
                 <p class="author">Josep Painous Martí · Nutrició i Dietètica<br>Edició revisada · Desembre 2026</p>
             </section>
 
-            <!-- DIAPOSITIVA 2: OBJECTIUS -->
-            <section>
+            <!-- 1: OBJECTIUS -->
+            <section data-title="Objectius">
                 <h3>🎯 Objectius de la sessió</h3>
                 <ul>
                     <li class="fragment fade-up">Comprendre els canvis fisiològics i les necessitats nutricionals per trimestres.</li>
@@ -80,8 +232,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 1: INTRODUCCIÓ -->
-            <section>
+            <!-- 2: CAPÍTOL 1 - INTRODUCCIÓ -->
+            <section data-title="1. Introducció: el canvi de xip">
                 <h3>1. Introducció: El canvi de xip</h3>
                 <div class="box">
                     <strong>"No cal menjar per dos, cal menjar millor."</strong>
@@ -93,7 +245,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 3: NUTRICIÓ PRECONCEPCIONAL -->
+            <section data-title="1. Nutrició preconcepcional">
                 <h3>1. Nutrició preconcepcional</h3>
                 <p>La cura comença <strong>abans</strong> de la concepció (1-3 mesos abans):</p>
                 <ul>
@@ -104,8 +257,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 2: CANVIS FISIOLÒGICS -->
-            <section>
+            <!-- 4: CAPÍTOL 2 - HORMONES -->
+            <section data-title="2. Canvis hormonals">
                 <h3>2. Canvis fisiològics: Hormones</h3>
                 <ul>
                     <li class="fragment fade-up"><strong>hCG:</strong> Relacionada amb les nàusees del primer trimestre.</li>
@@ -115,7 +268,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 5: CANVIS DIGESTIUS I CARDIOVASCULARS -->
+            <section data-title="2. Canvis digestius i cardiovasculars">
                 <h3>2. Canvis digestius i cardiovasculars</h3>
                 <ul>
                     <li class="fragment fade-up"><strong>Digestius:</strong> Nàusees, restrenyiment, acidesa i digestions pesades. Estratègia: àpats petits, fibra progressiva i aigua.</li>
@@ -125,8 +279,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 3: TRIMESTRES -->
-            <section>
+            <!-- 6: CAPÍTOL 3 - VISIÓ TRIMESTRES -->
+            <section data-title="3. Alimentació per trimestres">
                 <h3>3. Alimentació per trimestres: Visió general</h3>
                 <table style="font-size: 0.7em; width: 100%;">
                     <tr style="background: var(--primary-color); color: white;">
@@ -152,7 +306,8 @@
                 </table>
             </section>
 
-            <section>
+            <!-- 7: NÀUSEES -->
+            <section data-title="3. Estratègies per a les nàusees">
                 <h3>3. Estratègies per a les nàusees (1r trimestre)</h3>
                 <ul>
                     <li class="fragment fade-up">Àpats petits i freqüents, evitant els molt grassos o abundants.</li>
@@ -163,7 +318,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 8: ENERGIA I PROTEÏNA -->
+            <section data-title="3. Necessitats d'energia i proteïna">
                 <h3>3. Necessitats d'energia i proteïna (EFSA)</h3>
                 <p>Increments mitjans respecte a una dona adulta sana:</p>
                 <table style="font-size: 0.8em; width: 80%; margin: 0 auto;">
@@ -193,8 +349,8 @@
                 </div>
             </section>
 
-            <!-- CAPÍTOL 4: NUTRIENTS -->
-            <section>
+            <!-- 9: CAPÍTOL 4 - MACRONUTRIENTS -->
+            <section data-title="4. Macronutrients essencials">
                 <h3>4. Nutrients essencials: Macronutrients</h3>
                 <ul>
                     <li class="fragment fade-up"><strong>Proteïnes:</strong> Fonamentals per al creixement. Repartir-les (ous, peix, carn, llegums, lactis, tofu).</li>
@@ -204,7 +360,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 10: MICRONUTRIENTS I -->
+            <section data-title="4. Micronutrients clau (I)">
                 <h3>4. Micronutrients clau (I)</h3>
                 <ul>
                     <li class="fragment fade-up"><span class="highlight">Àcid fòlic:</span> Desenvolupament del tub neural. Suplementar abans i durant el 1r trimestre.</li>
@@ -214,7 +371,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 11: MICRONUTRIENTS II -->
+            <section data-title="4. Micronutrients clau (II) i Vegans">
                 <h3>4. Micronutrients clau (II) i Vegans</h3>
                 <ul>
                     <li class="fragment fade-up"><span class="highlight">Vitamina B12:</span> Sistema nerviós. <span class="warning">Suplementació IMPRESCINDIBLE en dietes veganes.</span> Valorar en vegetarianes.</li>
@@ -224,8 +382,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 5: PES -->
-            <section>
+            <!-- 12: CAPÍTOL 5 - PES -->
+            <section data-title="5. Guany de pes: composició">
                 <h3>5. Guany de pes: De què està format?</h3>
                 <p>El pes no és només greix. Inclou:</p>
                 <ul>
@@ -239,7 +397,8 @@
                 </div>
             </section>
 
-            <section>
+            <!-- 13: RECOMANACIONS PES -->
+            <section data-title="5. Recomanacions segons IMC">
                 <h3>5. Recomanacions de pes segons IMC (IOM/NAM)</h3>
                 <table style="font-size: 0.75em; width: 90%; margin: 0 auto;">
                     <tr style="background: var(--primary-color); color: white;">
@@ -275,8 +434,8 @@
                 </table>
             </section>
 
-            <!-- CAPÍTOL 6: ALIMENTS -->
-            <section>
+            <!-- 14: CAPÍTOL 6 - ALIMENTS -->
+            <section data-title="6. Aliments recomanats: freqüència">
                 <h3>6. Aliments recomanats: Freqüència</h3>
                 <ul style="font-size: 0.8em;">
                     <li class="fragment fade-up"><strong>Verdures:</strong> Cada dia (dinar i sopar).</li>
@@ -288,7 +447,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 15: PLAT SALUDABLE -->
+            <section data-title="6. Com construir un plat saludable">
                 <h3>6. Com construir un plat saludable (Annex 11)</h3>
                 <div style="display: flex; justify-content: space-around; margin-top: 30px;">
                     <div style="width: 30%; background: #dcfce7; padding: 15px; border-radius: 8px; text-align: center;">
@@ -307,8 +467,8 @@
                 <p style="margin-top: 20px; font-size: 0.8em;">+ Greix saludable (oli d'oliva, alvocat) i aigua com a beguda principal.</p>
             </section>
 
-            <!-- CAPÍTOL 7: SEGURETAT -->
-            <section>
+            <!-- 16: CAPÍTOL 7 - SEGURETAT -->
+            <section data-title="7. Seguretat alimentària: 4 pilars">
                 <h3>7. Seguretat alimentària: Els 4 pilars</h3>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 0.8em;">
                     <div class="box" style="margin: 0;">
@@ -326,7 +486,8 @@
                 </div>
             </section>
 
-            <section>
+            <!-- 17: ALIMENTS A EVITAR -->
+            <section data-title="7. Aliments a evitar i limitar">
                 <h3>7. Aliments a evitar i limitar</h3>
                 <ul style="font-size: 0.85em;">
                     <li class="fragment fade-up"><span class="warning">EVITAR:</span> Alcohol (zero segur), peixos amb alt mercuri (peix espasa, tauró, tonyina vermella, lluç de riu), peix/marisc cru, carn poc feta, ous crus, llet/formatges no pasteuritzats, patés refrigerats, fetge (excés de retinol).</li>
@@ -335,8 +496,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 8: SÍMPTOMES -->
-            <section>
+            <!-- 18: CAPÍTOL 8 - SÍMPTOMES -->
+            <section data-title="8. Símptomes freqüents i solucions">
                 <h3>8. Símptomes freqüents i solucions</h3>
                 <table style="font-size: 0.7em; width: 100%;">
                     <tr style="background: #e2e8f0;">
@@ -362,7 +523,8 @@
                 </table>
             </section>
 
-            <section>
+            <!-- 19: HIPERÈMESI -->
+            <section data-title="8. Hiperèmesi gravídica">
                 <h3>8. Quan les nàusees són incapacitants</h3>
                 <div class="box" style="border-left-color: #dc2626; background: #fef2f2;">
                     <strong class="warning">Hiperèmesi gravídica:</strong> No són nàusees normals.
@@ -374,8 +536,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 9: ACTIVITAT FÍSICA -->
-            <section>
+            <!-- 20: CAPÍTOL 9 - ACTIVITAT FÍSICA -->
+            <section data-title="9. Activitat física durant l'embaràs">
                 <h3>9. Activitat física durant l'embaràs</h3>
                 <ul>
                     <li class="fragment fade-up"><strong>Recomanació:</strong> Mínim 150 minuts/setmana d'intensitat moderada.</li>
@@ -385,7 +547,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 21: SENYALS ATURAR EXERCICI -->
+            <section data-title="9. Senyals per aturar l'exercici">
                 <h3>9. Senyals per ATURAR l'exercici</h3>
                 <p class="warning">Atura immediatament i sol·licita valoració si apareix:</p>
                 <ul style="font-size: 0.85em;">
@@ -399,8 +562,8 @@
                 </div>
             </section>
 
-            <!-- CAPÍTOL 10: SUPLEMENTACIÓ -->
-            <section>
+            <!-- 22: CAPÍTOL 10 - SUPLEMENTACIÓ -->
+            <section data-title="10. Suplementació: principis bàsics">
                 <h3>10. Suplementació: Principis bàsics</h3>
                 <ul>
                     <li class="fragment fade-up">Els complements <strong>no substitueixen</strong> una dieta equilibrada, la complementen.</li>
@@ -410,7 +573,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 23: COMPLEMENTS IMPORTANTS -->
+            <section data-title="10. Complements més importants">
                 <h3>10. Complements més importants</h3>
                 <ul style="font-size: 0.85em;">
                     <li class="fragment fade-up"><span class="highlight">Àcid fòlic:</span> 400 µg/dia (preventiu general). Dosis altes (4-5 mg) només per prescripció en risc elevat.</li>
@@ -421,8 +585,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 11: SITUACIONS ESPECIALS -->
-            <section>
+            <!-- 24: CAPÍTOL 11 - DIABETIS -->
+            <section data-title="11. Diabetis Gestacional">
                 <h3>11. Situacions especials: Diabetis Gestacional</h3>
                 <ul>
                     <li class="fragment fade-up">L'objectiu <strong>NO és eliminar</strong> els hidrats de carboni.</li>
@@ -433,7 +597,8 @@
                 </ul>
             </section>
 
-            <section>
+            <!-- 25: ALTRES SITUACIONS -->
+            <section data-title="11. Altres situacions especials">
                 <h3>11. Altres situacions especials</h3>
                 <ul style="font-size: 0.85em;">
                     <li class="fragment fade-up"><strong>Hipotiroïdisme:</strong> Seguir tractament. Separar llevotiroxina de ferro/calc (4h). No prendre iode per iniciativa pròpia.</li>
@@ -443,8 +608,8 @@
                 </ul>
             </section>
 
-            <!-- CAPÍTOL 12: MITES -->
-            <section>
+            <!-- 26: CAPÍTOL 12 - MITES -->
+            <section data-title="12. Desmuntant mites freqüents">
                 <h3>12. Desmuntant mites freqüents</h3>
                 <table style="font-size: 0.75em; width: 100%;">
                     <tr style="background: #fee2e2;">
@@ -474,8 +639,8 @@
                 </table>
             </section>
 
-            <!-- CAPÍTOL 13: RECOMANACIONS FINALS -->
-            <section>
+            <!-- 27: CAPÍTOL 13 - 10 CLAUS -->
+            <section data-title="13. Les 10 claus per a una alimentació saludable">
                 <h3>13. Les 10 claus per a una alimentació saludable</h3>
                 <ol style="font-size: 0.75em; line-height: 1.5;">
                     <li>Menja millor, no per dos (qualitat i quantitat suficient).</li>
@@ -491,7 +656,8 @@
                 </ol>
             </section>
 
-            <section>
+            <!-- 28: SENYALS D'ALARMA -->
+            <section data-title="13. Senyals d'alarma">
                 <h3>13. Senyals d'alarma (Annex 12)</h3>
                 <p class="warning">Demana atenció immediata o urgent si apareix:</p>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 0.8em; text-align: left;">
@@ -515,8 +681,8 @@
                 </div>
             </section>
 
-            <!-- DIAPOSITIVA FINAL -->
-            <section>
+            <!-- 29: MISSATGE FINAL -->
+            <section data-title="💡 Missatge final">
                 <h3>💡 Missatge final</h3>
                 <div class="box" style="font-size: 1.1em; text-align: center; border-left-color: var(--primary-color); background: #eff6ff;">
                     "La millor alimentació no és la més estricta, sinó la que és <strong>segura, equilibrada, flexible i sostenible</strong>."
@@ -537,14 +703,155 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
     <script>
+        // Inicialització de Reveal.js
         Reveal.initialize({
             hash: true,
             slideNumber: 'c/t',
-            transition: 'slide', // none/fade/slide/convex/concave/zoom
+            transition: 'slide',
             center: true,
             width: 1200,
             height: 700,
             margin: 0.1
+        });
+
+        // ============ ÍNDEX NAVEGABLE ============
+        const indexBtn = document.getElementById('indexBtn');
+        const indexPanel = document.getElementById('indexPanel');
+        const indexOverlay = document.getElementById('indexOverlay');
+        const indexContent = document.getElementById('indexContent');
+
+        // Estructura de l'índex agrupada per capítols
+        const indexStructure = [
+            { chapter: "Inici", slides: [
+                { idx: 0, title: "Portada" },
+                { idx: 1, title: "Objectius de la sessió" }
+            ]},
+            { chapter: "1. Introducció", slides: [
+                { idx: 2, title: "El canvi de xip" },
+                { idx: 3, title: "Nutrició preconcepcional" }
+            ]},
+            { chapter: "2. Canvis fisiològics", slides: [
+                { idx: 4, title: "Canvis hormonals" },
+                { idx: 5, title: "Canvis digestius i cardiovasculars" }
+            ]},
+            { chapter: "3. Alimentació per trimestres", slides: [
+                { idx: 6, title: "Visió general per trimestres" },
+                { idx: 7, title: "Estratègies per a les nàusees" },
+                { idx: 8, title: "Necessitats d'energia i proteïna" }
+            ]},
+            { chapter: "4. Nutrients essencials", slides: [
+                { idx: 9, title: "Macronutrients essencials" },
+                { idx: 10, title: "Micronutrients clau (I)" },
+                { idx: 11, title: "Micronutrients clau (II) i Vegans" }
+            ]},
+            { chapter: "5. Guany de pes", slides: [
+                { idx: 12, title: "De què està format el pes?" },
+                { idx: 13, title: "Recomanacions segons IMC" }
+            ]},
+            { chapter: "6. Aliments recomanats", slides: [
+                { idx: 14, title: "Freqüència orientativa" },
+                { idx: 15, title: "Com construir un plat saludable" }
+            ]},
+            { chapter: "7. Seguretat alimentària", slides: [
+                { idx: 16, title: "Els 4 pilars" },
+                { idx: 17, title: "Aliments a evitar i limitar" }
+            ]},
+            { chapter: "8. Símptomes freqüents", slides: [
+                { idx: 18, title: "Símptomes i solucions" },
+                { idx: 19, title: "Hiperèmesi gravídica" }
+            ]},
+            { chapter: "9. Activitat física", slides: [
+                { idx: 20, title: "Recomanacions generals" },
+                { idx: 21, title: "Senyals per aturar l'exercici" }
+            ]},
+            { chapter: "10. Suplementació", slides: [
+                { idx: 22, title: "Principis bàsics" },
+                { idx: 23, title: "Complements més importants" }
+            ]},
+            { chapter: "11. Situacions especials", slides: [
+                { idx: 24, title: "Diabetis Gestacional" },
+                { idx: 25, title: "Altres situacions especials" }
+            ]},
+            { chapter: "12. Mites freqüents", slides: [
+                { idx: 26, title: "Desmuntant mites" }
+            ]},
+            { chapter: "13. Recomanacions finals", slides: [
+                { idx: 27, title: "Les 10 claus" },
+                { idx: 28, title: "Senyals d'alarma" }
+            ]},
+            { chapter: "Tancament", slides: [
+                { idx: 29, title: "💡 Missatge final" }
+            ]}
+        ];
+
+        // Renderitzar l'índex
+        function renderIndex() {
+            const currentIdx = Reveal.getIndices().h;
+            let html = '';
+            indexStructure.forEach(group => {
+                html += `<div class="chapter">`;
+                html += `<div class="chapter-title">${group.chapter}</div>`;
+                group.slides.forEach(slide => {
+                    const isCurrent = slide.idx === currentIdx ? 'current' : '';
+                    html += `<div class="slide-item ${isCurrent}" onclick="goToSlide(${slide.idx})">
+                        <span class="num">${slide.idx + 1}.</span> ${slide.title}
+                    </div>`;
+                });
+                html += `</div>`;
+            });
+            indexContent.innerHTML = html;
+        }
+
+        // Obrir/tancar l'índex
+        function toggleIndex() {
+            const isOpen = indexPanel.classList.contains('open');
+            if (isOpen) closeIndex();
+            else openIndex();
+        }
+
+        function openIndex() {
+            renderIndex();
+            indexPanel.classList.add('open');
+            indexOverlay.classList.add('open');
+            indexBtn.classList.add('open');
+            indexBtn.innerHTML = '✕';
+            indexBtn.title = "Tancar índex (Esc)";
+        }
+
+        function closeIndex() {
+            indexPanel.classList.remove('open');
+            indexOverlay.classList.remove('open');
+            indexBtn.classList.remove('open');
+            indexBtn.innerHTML = '☰';
+            indexBtn.title = "Obrir índex (tecla I)";
+        }
+
+        // Saltar a una diapositiva
+        function goToSlide(idx) {
+            Reveal.slide(idx, 0);
+            closeIndex();
+        }
+
+        // Actualitzar l'índex quan es canvia de diapositiva (si està obert)
+        Reveal.on('slidechanged', event => {
+            if (indexPanel.classList.contains('open')) {
+                renderIndex();
+            }
+        });
+
+        // Dreceres de teclat
+        document.addEventListener('keydown', (e) => {
+            // Tecla 'I' per obrir/tancar l'índex
+            if (e.key === 'i' || e.key === 'I') {
+                // Evitar conflicte si s'està escrivint en algun input
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                toggleIndex();
+            }
+            // Tecla 'Esc' per tancar l'índex (si està obert)
+            if (e.key === 'Escape' && indexPanel.classList.contains('open')) {
+                closeIndex();
+                e.stopPropagation();
+            }
         });
     </script>
 </body>
